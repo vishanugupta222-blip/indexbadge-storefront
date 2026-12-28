@@ -22,11 +22,12 @@ const PAYMENTS_ENABLED = false;
 const ORDER_CONFIG = {
   BRAND_NAME: "IndexBadge",
   EXTENSION_NAME: "IndexBadge — Bulk Google Index Checker",
-  CURRENCY: "INR",
+  // Requires International Payments enabled in Razorpay Dashboard for live USD billing.
+  CURRENCY: "USD",
   RECEIPT_PREFIX: "idxbdg",
   SUPPORT_EMAIL: "support@yourdomain.com",
   DEFAULT_PLAN_ID: "pro",
-  // Server-authoritative plan catalog (amount in paise for INR).
+  // Server-authoritative plan catalog (amount in smallest currency unit: cents for USD).
   // Client-supplied amounts or currencies are NEVER trusted.
   PLANS: {
     starter: {
@@ -34,24 +35,24 @@ const ORDER_CONFIG = {
       name: "Starter — Founding Member",
       credits: 500,
       bonusCredits: 0,
-      regularAmountPaise: 19900, // Regular launch: ₹199 / month
-      amountPaise: 11900, // Founding pre-order rate: ₹119 / month (40% off)
+      regularAmountSubunits: 200, // Regular launch: $2 / month
+      amountSubunits: 100, // Founding pre-order rate: $1 / month (50% off)
     },
     pro: {
       id: "pro",
       name: "Pro — Founding Member",
       credits: 2500,
       bonusCredits: 500,
-      regularAmountPaise: 59900, // Regular launch: ₹599 / month
-      amountPaise: 34900, // Founding pre-order rate: ₹349 / month (~42% off)
+      regularAmountSubunits: 700, // Regular launch: $7 / month
+      amountSubunits: 400, // Founding pre-order rate: $4 / month (43% off)
     },
     agency: {
       id: "agency",
       name: "Agency — Founding Member",
       credits: 10000,
       bonusCredits: 2000,
-      regularAmountPaise: 149900, // Regular launch: ₹1,499 / month
-      amountPaise: 89900, // Founding pre-order rate: ₹899 / month (40% off)
+      regularAmountSubunits: 1900, // Regular launch: $19 / month
+      amountSubunits: 1000, // Founding pre-order rate: $10 / month (47% off)
     },
   },
 };
@@ -244,8 +245,8 @@ export async function onRequest(context) {
   }
 
   if (
-    !Number.isInteger(selectedPlan.amountPaise) ||
-    selectedPlan.amountPaise < 100
+    !Number.isInteger(selectedPlan.amountSubunits) ||
+    selectedPlan.amountSubunits < 100
   ) {
     return jsonResponse(
       request,
@@ -268,7 +269,7 @@ export async function onRequest(context) {
   }
 
   const razorpayOrderPayload = {
-    amount: selectedPlan.amountPaise,
+    amount: selectedPlan.amountSubunits,
     currency: ORDER_CONFIG.CURRENCY,
     receipt: generateReceiptId(ORDER_CONFIG.RECEIPT_PREFIX),
     notes,

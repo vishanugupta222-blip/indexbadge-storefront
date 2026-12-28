@@ -26,7 +26,7 @@
     brandName: "IndexBadge",
     extensionName: "IndexBadge",
     productTagline: "Bulk Google Index Checker",
-    currency: "INR",
+    currency: "USD",
     supportEmail: "support@yourdomain.com",
     themeColor: "#1d4ed8",
     apiBase: "",
@@ -41,33 +41,33 @@
         name: "Starter — Founding Member",
         credits: 500,
         bonusCredits: 0,
-        regularPrice: "₹199",
-        displayPrice: "₹119",
-        discountLabel: "Save 40%",
+        regularPrice: "$2",
+        displayPrice: "$1",
+        discountLabel: "Save 50%",
         periodLabel: "/ month",
-        amountPaise: 11900,
+        amountSubunits: 100, // $1.00 USD in cents
       },
       pro: {
         id: "pro",
         name: "Pro — Founding Member",
         credits: 2500,
         bonusCredits: 500,
-        regularPrice: "₹599",
-        displayPrice: "₹349",
-        discountLabel: "Save 42%",
+        regularPrice: "$7",
+        displayPrice: "$4",
+        discountLabel: "Save 43%",
         periodLabel: "/ month",
-        amountPaise: 34900,
+        amountSubunits: 400, // $4.00 USD in cents
       },
       agency: {
         id: "agency",
         name: "Agency — Founding Member",
         credits: 10000,
         bonusCredits: 2000,
-        regularPrice: "₹1,499",
-        displayPrice: "₹899",
-        discountLabel: "Save 40%",
+        regularPrice: "$19",
+        displayPrice: "$10",
+        discountLabel: "Save 47%",
         periodLabel: "/ month",
-        amountPaise: 89900,
+        amountSubunits: 1000, // $10.00 USD in cents
       },
     },
 
@@ -1124,7 +1124,7 @@
     }
 
     elements.waitlistFeedback.classList.remove("waitlist-feedback--error");
-    elements.waitlistFeedback.textContent = `Spot reserved (preview)! ${email} is saved locally to lock ${plan.name} at ${plan.displayPrice} ${plan.periodLabel} instead of ${plan.regularPrice}. ₹0 charged today — email ${STORE_CONFIG.supportEmail} for direct Batch 1 beta access.`;
+    elements.waitlistFeedback.textContent = `Spot reserved (preview)! ${email} is saved locally to lock ${plan.name} at ${plan.displayPrice} ${plan.periodLabel} instead of ${plan.regularPrice}. $0 charged today — email ${STORE_CONFIG.supportEmail} for direct Batch 1 beta access.`;
     elements.waitlistFeedback.hidden = false;
   }
 

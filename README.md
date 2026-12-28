@@ -3,7 +3,7 @@
 Zero-build, production-ready storefront for the **IndexBadge** Chrome extension featuring:
 - A responsive **Google Sign-In header bar & right-side Account Drawer** (live Google Identity Services ready + toggleable Demo Preview mode with Free/Pro badge switcher)
 - An **interactive client-side Live Demo (`#live-demo`)** simulating selective 10-URL batch checks and smart credit caching (zero real API calls)
-- **3 credit-based monthly plans** (`Starter ₹199`, `Pro ₹599`, `Agency ₹1,499`) wired to a **Payments Coming Soon / Checkout Preview** modal
+- **3 credit-based monthly plans** (`Starter $1`, `Pro $4`, `Agency $10` Founding rates) wired to a **Founding Member Pre-Order Reservation** modal
 - **KYC-ready legal pages** (`privacy.html`, `terms.html`, `refund.html`, `contact.html`) tailored for a credit-based URL indexing checker
 - **Paused, ready-to-activate Razorpay serverless templates** inside `functions/api/` (server-authoritative plan pricing; zero live calls while `PAYMENTS_ENABLED = false`)
 
@@ -13,19 +13,19 @@ Zero-build, production-ready storefront for the **IndexBadge** Chrome extension 
 | --- | --- |
 | `app.js` | `STORE_CONFIG` block at top (`brandName`, `extensionName`, `plans`, `supportEmail`, `GOOGLE_CLIENT_ID`, `enableDemoAuth`, `paymentsEnabled`) and `DEMO_URLS` |
 | `functions/api/config.js` | `PAYMENTS_ENABLED` (`false` while paused, `true` when launching Razorpay) |
-| `functions/api/create-order.js` | `PAYMENTS_ENABLED` and `ORDER_CONFIG.PLANS` (**server-authoritative** `amountPaise` & `credits` for `starter`, `pro`, `agency`) |
+| `functions/api/create-order.js` | `PAYMENTS_ENABLED` and `ORDER_CONFIG.PLANS` (**server-authoritative** `amountSubunits` in USD cents & `credits` for `starter`, `pro`, `agency`; requires International Payments enabled in Razorpay for live USD billing) |
 | `functions/api/verify-payment.js` | `PAYMENTS_ENABLED` and `VERIFY_CONFIG` (includes commented `CREDITS_KV` hook) |
 | `index.html` | Copy, hero sample URLs, comparison rows, plan card text, FAQ, and commented Razorpay SDK tag |
 | `privacy.html`, `terms.html`, `refund.html`, `contact.html` | Replace bracketed placeholders (`[LEGAL_ENTITY_NAME]`, `[SUPPORT_EMAIL]`, `[SUPPORT_PHONE]`, `[BUSINESS_ADDRESS]`, `[JURISDICTION]`, `[EFFECTIVE_DATE]`, `[SUPPORT_HOURS]`, `[CONTACT_PERSON_NAME]`) and remove the yellow notice box |
 | `wrangler.toml` | Update `name` to your Cloudflare Pages project name |
 
-## Founding Pre-Order Plans Catalog (Server-Enforced)
+## Founding Pre-Order Plans Catalog (USD — Server-Enforced)
 
-| Plan | Monthly Credits | Bonus (Launch) | Regular Price | Founding Rate (Locked) | `amountPaise` |
+| Plan | Monthly Credits | Bonus (Launch) | Regular Price | Founding Rate (Locked) | `amountSubunits` (cents) |
 | --- | --- | --- | --- | --- | --- |
-| `starter` | 500 URL checks / mo | Beta invite | ₹199 / mo | **₹119 / mo** (40% off) | `11900` |
-| `pro` *(Most Popular)* | 2,500 URL checks / mo | **+500 bonus** | ₹599 / mo | **₹349 / mo** (42% off) | `34900` |
-| `agency` | 10,000 URL checks / mo | **+2,000 bonus** | ₹1,499 / mo | **₹899 / mo** (40% off) | `89900` |
+| `starter` | 500 URL checks / mo | Beta invite | $2 / mo | **$1 / mo** (50% off) | `100` |
+| `pro` *(Most Popular)* | 2,500 URL checks / mo | **+500 bonus** | $7 / mo | **$4 / mo** (43% off) | `400` |
+| `agency` | 10,000 URL checks / mo | **+2,000 bonus** | $19 / mo | **$10 / mo** (47% off) | `1000` |
 
 ## 1. Google Sign-In Setup (Demo Preview vs. Live OAuth)
 - **Demo mode (default):** `STORE_CONFIG.enableDemoAuth` is `true`. Click **Sign in with Google** → **Continue with Demo Account** to test the profile pill, Free/Pro badge switcher, cross-page persistence, and Sign Out.

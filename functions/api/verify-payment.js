@@ -22,7 +22,7 @@ const PAYMENTS_ENABLED = false;
 const VERIFY_CONFIG = {
   BRAND_NAME: "IndexBadge",
   EXTENSION_NAME: "IndexBadge — Bulk Google Index Checker",
-  CURRENCY: "INR",
+  CURRENCY: "USD",
   SUPPORT_EMAIL: "support@yourdomain.com",
 };
 
