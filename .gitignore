@@ -1,0 +1,22 @@
+# Local secrets & environment variables
+.dev.vars
+.env
+.env.*
+!.dev.vars.example
+
+# Dependencies & Wrangler cache
+node_modules/
+.wrangler/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo

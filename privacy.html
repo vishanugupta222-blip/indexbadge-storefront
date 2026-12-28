@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Privacy Policy — IndexBadge</title>
+    <meta
+      name="description"
+      content="Privacy Policy explaining how IndexBadge handles URL indexing checks, active-page link extraction, Google Sign-In profile data, and Razorpay payments."
+    />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 6l-8 4v6c0 5 3.4 9.5 8 10 4.6-.5 8-5 8-10v-6l-8-4z' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M13 16l2 2 4-4' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="index.html" aria-label="IndexBadge Home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2L4 6v6c0 5 3.4 9.5 8 10 4.6-.5 8-5 8-10V6l-8-4z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+          </span>
+          <span>IndexBadge</span>
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <ul class="nav-links">
+            <li><a href="index.html#live-demo">Live Demo</a></li>
+            <li><a href="index.html#pricing">Pricing</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+          <div class="header-account">
+            <button id="google-signin-btn" type="button" class="google-signin-btn" aria-haspopup="dialog" aria-controls="account-drawer">
+              <svg class="google-g-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29A7.12 7.12 0 0 1 4.9 12c0-.8.14-1.57.37-2.29V6.62H1.29A11.99 11.99 0 0 0 0 12c0 1.92.46 3.74 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span class="google-signin-label-full">Sign in with Google</span>
+              <span class="google-signin-label-short">Sign in</span>
+            </button>
+            <button id="account-trigger" type="button" class="account-trigger" aria-haspopup="dialog" aria-controls="account-drawer" hidden>
+              <span id="header-account-avatar" class="account-avatar" aria-hidden="true">AS</span>
+              <span id="header-account-name" class="account-trigger-name">Account</span>
+              <span id="header-plan-badge" class="plan-badge plan-badge--free">Free</span>
+            </button>
+          </div>
+          <a class="btn btn--primary btn--sm header-cta-btn" href="index.html#pricing">View Plans</a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main-content" class="legal-main">
+      <div class="container container--narrow">
+        <a class="breadcrumb" href="index.html">&larr; Back to Home</a>
+
+        <article class="legal-card">
+          <header class="legal-header">
+            <h1>Privacy Policy</h1>
+            <p class="legal-meta">
+              Effective date: [EFFECTIVE_DATE] · Last updated: [EFFECTIVE_DATE]
+            </p>
+          </header>
+
+          <div class="placeholder-note">
+            <strong>Before Razorpay KYC review:</strong> Replace all bracketed
+            placeholders (<code>[LEGAL_ENTITY_NAME]</code>,
+            <code>[SUPPORT_EMAIL]</code>, <code>[BUSINESS_ADDRESS]</code>,
+            etc.) with your real details and remove this notice.
+          </div>
+
+          <div class="legal-content">
+            <p>
+              This Privacy Policy explains how
+              <strong>[LEGAL_ENTITY_NAME]</strong> (“we”, “us”, or “our”),
+              operating <strong>IndexBadge</strong> (a Bulk Google Index Checker
+              Chrome extension and credit-based web service), collects, uses,
+              stores, and protects information.
+            </p>
+
+            <h2>1. Information We Collect</h2>
+            <ul>
+              <li>
+                <strong>Account &amp; Google Sign-In Data:</strong> If you sign
+                in with Google, we receive basic profile details (name, email
+                address, and profile avatar URL) to identify your account, track
+                monthly URL inspection credits, and pre-fill checkout.
+              </li>
+              <li>
+                <strong>URLs Submitted for Indexing Checks:</strong> When you
+                click to inspect selected URLs inside the IndexBadge Chrome
+                extension, only the URLs you choose to check (up to 10 per
+                batch) are sent to our backend search API to determine Google
+                indexing status. We do not scrape or upload pages in the
+                background without your action.
+              </li>
+              <li>
+                <strong>Smart Cache &amp; Credit Records:</strong> We temporarily
+                cache recently checked URLs and their indexing status so repeat
+                checks do not consume duplicate credits, along with credit usage
+                counters tied to your account.
+              </li>
+              <li>
+                <strong>Payment Verification Identifiers:</strong> When online
+                payments are active, we receive non-sensitive transaction
+                references from Razorpay such as <code>razorpay_order_id</code>,
+                <code>razorpay_payment_id</code>, and selected plan metadata.
+              </li>
+              <li>
+                <strong>Technical &amp; Security Metadata:</strong> Cloudflare
+                may process standard request metadata (IP address, browser type,
+                timestamps) to deliver the site and prevent abuse or automated
+                scraping of our API.
+              </li>
+            </ul>
+
+            <h2>2. Payment Processing (Razorpay)</h2>
+            <p>
+              Online payments are processed securely by
+              <strong>Razorpay Software Private Limited</strong>. We do
+              <strong>not</strong> collect, process, or store card numbers, CVV,
+              UPI PINs, or net-banking credentials on our servers.
+            </p>
+
+            <h2>3. How We Use Information</h2>
+            <ul>
+              <li>To perform selective Google indexing status checks you request.</li>
+              <li>To operate smart caching and maintain accurate monthly credit balances.</li>
+              <li>To verify payments, activate Starter/Pro/Agency plans, and prevent fraud or replay.</li>
+              <li>To respond to support, billing, and refund requests, and meet legal obligations.</li>
+            </ul>
+
+            <h2>4. Data Sharing &amp; Retention</h2>
+            <p>
+              We do not sell, rent, or trade your personal information or your
+              audited URL lists. Data is shared only with essential service
+              providers required to run IndexBadge (such as Cloudflare for
+              hosting, our search API provider for indexing checks, and Razorpay
+              for payment processing) or when required by law. Cached URL
+              results expire automatically according to our cache window; order
+              records are kept as required for accounting and tax compliance.
+            </p>
+
+            <h2>5. Cookies &amp; Local Storage</h2>
+            <p>
+              This storefront does not run third-party advertising trackers.
+              Local browser storage is used to remember your signed-in account
+              bar and preview settings, while Razorpay and Cloudflare may use
+              strictly necessary security cookies during checkout.
+            </p>
+
+            <h2>6. Security</h2>
+            <p>
+              We serve IndexBadge over HTTPS, keep all API keys and Razorpay
+              secrets strictly in encrypted server-side environment variables,
+              and verify Razorpay payment signatures server-side using Web
+              Crypto HMAC-SHA256.
+            </p>
+
+            <h2>7. Your Rights</h2>
+            <p>
+              You may request access to, correction of, or deletion of your
+              account profile information (subject to statutory billing retention
+              rules) by emailing <strong>[SUPPORT_EMAIL]</strong>.
+            </p>
+
+            <h2>8. Contact &amp; Grievance Officer</h2>
+            <div class="legal-callout">
+              <strong>[LEGAL_ENTITY_NAME]</strong><br />
+              Attn: Privacy / Grievance Contact — [CONTACT_PERSON_NAME]<br />
+              Email: <a href="mailto:[SUPPORT_EMAIL]">[SUPPORT_EMAIL]</a><br />
+              Phone: [SUPPORT_PHONE]<br />
+              Address: [BUSINESS_ADDRESS]
+            </div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <p class="footer-brand">
+          &copy; <span data-current-year>2026</span>
+          <strong>IndexBadge</strong>. All rights reserved.
+        </p>
+        <ul class="footer-links">
+          <li><a href="privacy.html">Privacy Policy</a></li>
+          <li><a href="terms.html">Terms &amp; Conditions</a></li>
+          <li><a href="refund.html">Refund Policy</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </footer>
+  </body>
+</html>

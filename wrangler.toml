@@ -1,0 +1,17 @@
+# Minimal Cloudflare Pages configuration
+# Deploy directly from Git with ZERO build command.
+
+name = "indexbadge-storefront"
+compatibility_date = "2025-01-01"
+pages_build_output_dir = "."
+
+# Never put real API keys or secrets in this file.
+# Set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET as encrypted secrets in:
+#   Cloudflare Dashboard -> Pages -> Your Project -> Settings -> Variables and Secrets
+# For local development, copy .dev.vars.example to .dev.vars (gitignored).
+
+# Optional: uncomment after creating a KV namespace to persist user credits/plans
+# (see commented hook in functions/api/verify-payment.js).
+# [[kv_namespaces]]
+# binding = "CREDITS_KV"
+# id = "REPLACE_WITH_YOUR_KV_NAMESPACE_ID"
