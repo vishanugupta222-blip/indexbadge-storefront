@@ -10,8 +10,11 @@
  *   2. Interactive Simulated Live Demo (`#live-demo`)
  *      - 100% client-side simulation of 10-URL batch checks and smart caching.
  *      - Makes ZERO real API/network calls and uses ZERO credits.
- *   3. 3 Credit-Based Plans + Payments Coming Soon / Checkout Preview modal
- *      - Live Razorpay API wiring is preserved behind `paymentsEnabled: false`.
+ *   3. 3 Credit-Based Plans + Dual-Currency (USD / INR) Checkout
+ *      - Auto-activates Razorpay Checkout when hosted on Cloudflare Pages with
+ *        RAZORPAY_KEY_ID / RAZORPAY_KEY_SECRET configured.
+ *      - Stays cleanly in Founding Member Reservation modal mode on *.github.io
+ *        or whenever /api/config is not yet configured.
  */
 
 (function () {
@@ -26,7 +29,8 @@
     brandName: "IndexBadge",
     extensionName: "IndexBadge",
     productTagline: "Bulk Google Index Checker",
-    currency: "USD",
+    defaultCurrency: "USD",
+    allowedCurrencies: ["USD", "INR"],
     supportEmail: "support@yourdomain.com",
     themeColor: "#1d4ed8",
     apiBase: "",
@@ -38,36 +42,75 @@
     plans: {
       starter: {
         id: "starter",
+        shortName: "Starter",
         name: "Starter — Founding Member",
         credits: 500,
         bonusCredits: 0,
-        regularPrice: "$2",
-        displayPrice: "$1",
-        discountLabel: "Save 50%",
         periodLabel: "/ month",
-        amountSubunits: 100, // $1.00 USD in cents
+        pricing: {
+          USD: {
+            regularPrice: "$2",
+            displayPrice: "$1",
+            discountLabel: "Save 50%",
+            amountSubunits: 100, // $1.00 USD in cents
+            zeroLabel: "$0",
+          },
+          INR: {
+            regularPrice: "₹199",
+            displayPrice: "₹99",
+            discountLabel: "Save 50%",
+            amountSubunits: 9900, // ₹99.00 INR in paise
+            zeroLabel: "₹0",
+          },
+        },
       },
       pro: {
         id: "pro",
+        shortName: "Pro",
         name: "Pro — Founding Member",
         credits: 2500,
         bonusCredits: 500,
-        regularPrice: "$7",
-        displayPrice: "$4",
-        discountLabel: "Save 43%",
         periodLabel: "/ month",
-        amountSubunits: 400, // $4.00 USD in cents
+        pricing: {
+          USD: {
+            regularPrice: "$7",
+            displayPrice: "$4",
+            discountLabel: "Save 43%",
+            amountSubunits: 400, // $4.00 USD in cents
+            zeroLabel: "$0",
+          },
+          INR: {
+            regularPrice: "₹599",
+            displayPrice: "₹349",
+            discountLabel: "Save 42%",
+            amountSubunits: 34900, // ₹349.00 INR in paise
+            zeroLabel: "₹0",
+          },
+        },
       },
       agency: {
         id: "agency",
+        shortName: "Agency",
         name: "Agency — Founding Member",
         credits: 10000,
         bonusCredits: 2000,
-        regularPrice: "$19",
-        displayPrice: "$10",
-        discountLabel: "Save 47%",
         periodLabel: "/ month",
-        amountSubunits: 1000, // $10.00 USD in cents
+        pricing: {
+          USD: {
+            regularPrice: "$19",
+            displayPrice: "$10",
+            discountLabel: "Save 47%",
+            amountSubunits: 1000, // $10.00 USD in cents
+            zeroLabel: "$0",
+          },
+          INR: {
+            regularPrice: "₹1,499",
+            displayPrice: "₹899",
+            discountLabel: "Save 40%",
+            amountSubunits: 89900, // ₹899.00 INR in paise
+            zeroLabel: "₹0",
+          },
+        },
       },
     },
 
@@ -77,9 +120,10 @@
     // Set to false once GOOGLE_CLIENT_ID is configured for live Google OAuth.
     enableDemoAuth: true,
 
-    // Keep false while Razorpay checkout is paused ("Coming Soon" modal mode).
-    // Flip to true after configuring Cloudflare secrets & backend templates.
-    paymentsEnabled: false,
+    // True enables live Razorpay auto-detection via GET /api/config on Cloudflare Pages.
+    // On *.github.io (static preview) or when secrets aren't set yet, the storefront
+    // automatically stays in zero-risk Founding Member Reservation modal mode.
+    paymentsEnabled: true,
   };
 
   // Simulated sample URLs for #live-demo (100% client-side — zero API calls)
@@ -148,6 +192,7 @@
 
   let memoryUser = null;
   let cachedKeyId = null;
+  let activeCurrency = STORE_CONFIG.defaultCurrency;
   let isProcessing = false;
   let isDemoRunning = false;
   let demoTimers = [];
@@ -175,9 +220,15 @@
     demoStatCredits: document.getElementById("demo-stat-credits"),
     demoStatSpeed: document.getElementById("demo-stat-speed"),
     demoNudge: document.getElementById("demo-nudge"),
+    demoNudgeText: document.querySelector("#demo-nudge span"),
     mobileStickyCta: document.getElementById("mobile-sticky-cta"),
+    mobileStickyStrong: document.querySelector("#mobile-sticky-cta .mobile-sticky-text strong"),
+    mobileStickySub: document.querySelector("#mobile-sticky-cta .mobile-sticky-text span"),
 
-    // Pricing plan buttons (index.html)
+    // Currency toggle & pricing plan buttons (index.html)
+    currencyButtons: document.querySelectorAll("[data-currency-btn]"),
+    currencyHint: document.getElementById("currency-hint"),
+    pricingChip: document.querySelector("#pricing .checkout-notice-chip"),
     planButtons: document.querySelectorAll("[data-select-plan]"),
     pricingErrorBanner: document.getElementById("checkout-error"),
     pricingErrorTitle: document.getElementById("checkout-error-title"),
@@ -193,6 +244,8 @@
     previewModalBackdrop: document.getElementById("coming-soon-backdrop"),
     previewModalClose: document.getElementById("coming-soon-close"),
     previewModalDoneBtn: document.getElementById("coming-soon-done-btn"),
+    modalZeroNote: document.querySelector("#coming-soon-backdrop .modal-header-text p"),
+    modalZeroPerk: document.querySelector("#coming-soon-backdrop .modal-perks li:first-child"),
     modalPlanName: document.getElementById("modal-plan-name"),
     modalPlanSub: document.getElementById("modal-plan-sub"),
     modalPlanPrice: document.getElementById("modal-plan-price"),
@@ -212,11 +265,100 @@
   /* ========================================================================
      Helpers
      ======================================================================== */
+  function isStaticPreviewHost() {
+    const hostname = String(window.location?.hostname || "").toLowerCase();
+    return hostname.endsWith(".github.io");
+  }
+
   function getPlan(planId) {
     return (
       STORE_CONFIG.plans[planId] ||
       STORE_CONFIG.plans[STORE_CONFIG.defaultPlanId]
     );
+  }
+
+  function getPlanPricing(planId, currency = activeCurrency) {
+    const plan = getPlan(planId);
+    const safeCurrency = STORE_CONFIG.allowedCurrencies.includes(currency)
+      ? currency
+      : STORE_CONFIG.defaultCurrency;
+    return plan.pricing[safeCurrency] || plan.pricing[STORE_CONFIG.defaultCurrency];
+  }
+
+  function applyCurrency(currency) {
+    const nextCurrency = STORE_CONFIG.allowedCurrencies.includes(currency)
+      ? currency
+      : STORE_CONFIG.defaultCurrency;
+    activeCurrency = nextCurrency;
+
+    elements.currencyButtons.forEach((btn) => {
+      const btnCurrency = btn.getAttribute("data-currency-btn");
+      btn.setAttribute("aria-pressed", String(btnCurrency === nextCurrency));
+    });
+
+    if (elements.currencyHint) {
+      elements.currencyHint.textContent =
+        nextCurrency === "INR"
+          ? "India billing in INR via UPI, cards, net banking & wallets (switch to USD for global cards)."
+          : "Global billing in USD via cards (switch to INR for UPI payments in India).";
+    }
+
+    const starterPricing = getPlanPricing("starter", nextCurrency);
+    const proPricing = getPlanPricing("pro", nextCurrency);
+
+    Object.keys(STORE_CONFIG.plans).forEach((planId) => {
+      const pricing = getPlanPricing(planId, nextCurrency);
+      document
+        .querySelectorAll(`[data-plan-regular="${planId}"]`)
+        .forEach((el) => {
+          el.textContent = `${pricing.regularPrice}/mo`;
+        });
+      document
+        .querySelectorAll(`[data-plan-save="${planId}"]`)
+        .forEach((el) => {
+          el.textContent = pricing.discountLabel;
+        });
+      document
+        .querySelectorAll(`[data-plan-price="${planId}"]`)
+        .forEach((el) => {
+          el.textContent = pricing.displayPrice;
+        });
+    });
+
+    elements.planButtons.forEach((btn) => {
+      const planId = btn.getAttribute("data-select-plan");
+      const plan = getPlan(planId);
+      const pricing = getPlanPricing(plan.id, nextCurrency);
+      btn.textContent = `Lock ${plan.shortName} — ${pricing.displayPrice}/mo`;
+    });
+
+    document.querySelectorAll("[data-plan-sub]").forEach((el) => {
+      el.textContent = `${starterPricing.zeroLabel} today · Cancel anytime`;
+    });
+    document.querySelectorAll("[data-plan-sub-featured]").forEach((el) => {
+      el.textContent = `${starterPricing.zeroLabel} today · Best value for active sites`;
+    });
+
+    if (elements.pricingChip) {
+      elements.pricingChip.textContent = `Pre-Order Reservation · ${starterPricing.zeroLabel} charged today`;
+    }
+    if (elements.demoNudgeText) {
+      elements.demoNudgeText.textContent = "";
+      const lead = document.createElement("strong");
+      lead.textContent = "Want this inside your Chrome toolbar?";
+      elements.demoNudgeText.appendChild(lead);
+      elements.demoNudgeText.appendChild(
+        document.createTextNode(
+          ` Lock in your ${proPricing.discountLabel.replace("Save ", "")} off Founding Member rate — ${proPricing.zeroLabel} charged today.`
+        )
+      );
+    }
+    if (elements.mobileStickyStrong) {
+      elements.mobileStickyStrong.textContent = `Starting at ${starterPricing.displayPrice}/mo`;
+    }
+    if (elements.mobileStickySub) {
+      elements.mobileStickySub.textContent = `${starterPricing.zeroLabel} due today · No card`;
+    }
   }
 
   function isRealGoogleClientConfigured() {
@@ -1019,9 +1161,9 @@
         drawerRefs.statusSummary.textContent =
           user.plan === "pro"
             ? `${STORE_CONFIG.extensionName} Pro badge active for this preview session (2,500 URL checks / month).`
-            : STORE_CONFIG.paymentsEnabled
+            : STORE_CONFIG.paymentsEnabled && !isStaticPreviewHost()
               ? "Free tier active. Choose a credit plan to run more monthly URL checks."
-              : "Free tier active. Online Razorpay payments are coming soon — click Upgrade Credits to preview checkout and join the waitlist.";
+              : "Free tier active. Reserve a Founding rate risk-free — click Upgrade Credits to preview plans.";
       }
     }
   }
@@ -1032,9 +1174,16 @@
   function openComingSoonModal(planId) {
     if (!elements.previewModalBackdrop) return;
     const plan = getPlan(planId);
+    const pricing = getPlanPricing(plan.id);
     selectedPlanId = plan.id;
     lastFocusedElement = document.activeElement;
 
+    if (elements.modalZeroNote) {
+      elements.modalZeroNote.textContent = `${pricing.zeroLabel} charged today · Lock your launch discount risk-free`;
+    }
+    if (elements.modalZeroPerk) {
+      elements.modalZeroPerk.textContent = `✓ ${pricing.zeroLabel} due today — no card or payment required`;
+    }
     if (elements.modalPlanName) {
       elements.modalPlanName.textContent = `${STORE_CONFIG.extensionName} — ${plan.name}`;
     }
@@ -1046,10 +1195,10 @@
       elements.modalPlanSub.textContent = `${plan.credits.toLocaleString("en-IN")} checks / mo${bonusPart} · Smart caching`;
     }
     if (elements.modalPlanPrice) {
-      elements.modalPlanPrice.textContent = `${plan.displayPrice} ${plan.periodLabel}`;
+      elements.modalPlanPrice.textContent = `${pricing.displayPrice} ${plan.periodLabel}`;
     }
     if (elements.modalPlanRegular) {
-      elements.modalPlanRegular.textContent = `${plan.regularPrice} ${plan.periodLabel} (${plan.discountLabel})`;
+      elements.modalPlanRegular.textContent = `${pricing.regularPrice} ${plan.periodLabel} (${pricing.discountLabel})`;
     }
     if (elements.modalPlanBonus) {
       elements.modalPlanBonus.textContent =
@@ -1114,17 +1263,23 @@
     }
 
     const plan = getPlan(selectedPlanId);
+    const pricing = getPlanPricing(plan.id);
     try {
       window.localStorage.setItem(
         WAITLIST_STORAGE_KEY,
-        JSON.stringify({ email, planId: plan.id, rate: plan.displayPrice })
+        JSON.stringify({
+          email,
+          planId: plan.id,
+          currency: activeCurrency,
+          rate: pricing.displayPrice,
+        })
       );
     } catch {
       // Safe fallback when storage is unavailable.
     }
 
     elements.waitlistFeedback.classList.remove("waitlist-feedback--error");
-    elements.waitlistFeedback.textContent = `Spot reserved (preview)! ${email} is saved locally to lock ${plan.name} at ${plan.displayPrice} ${plan.periodLabel} instead of ${plan.regularPrice}. $0 charged today — email ${STORE_CONFIG.supportEmail} for direct Batch 1 beta access.`;
+    elements.waitlistFeedback.textContent = `Spot reserved (preview)! ${email} is saved locally to lock ${plan.name} at ${pricing.displayPrice} ${plan.periodLabel} instead of ${pricing.regularPrice}. ${pricing.zeroLabel} charged today — email ${STORE_CONFIG.supportEmail} for direct Batch 1 beta access.`;
     elements.waitlistFeedback.hidden = false;
   }
 
@@ -1178,19 +1333,13 @@
     const plan = getPlan(planId);
     selectedPlanId = plan.id;
 
-    if (!STORE_CONFIG.paymentsEnabled) {
+    // Static previews (like GitHub Pages) cannot run Cloudflare Pages Functions.
+    if (!STORE_CONFIG.paymentsEnabled || isStaticPreviewHost()) {
       openComingSoonModal(plan.id);
       return;
     }
 
     if (isProcessing) return;
-    if (typeof window.Razorpay !== "function") {
-      showError(
-        "Checkout script blocked",
-        "Could not load Razorpay Checkout. Uncomment checkout.js in index.html or disable any ad blocker and reload."
-      );
-      return;
-    }
 
     const user = readStoredUser();
     const email = user?.email || "";
@@ -1198,13 +1347,41 @@
     try {
       isProcessing = true;
       if (!cachedKeyId) {
-        const cfg = await fetchJson("/api/config", { method: "GET" });
-        cachedKeyId = cfg?.keyId || null;
+        try {
+          const cfg = await fetchJson("/api/config", { method: "GET" });
+          cachedKeyId = cfg && typeof cfg.keyId === "string" ? cfg.keyId.trim() : null;
+        } catch {
+          // Secrets not configured yet or running on a plain static server:
+          // fall back cleanly to the zero-risk Founding Member Reservation modal.
+          isProcessing = false;
+          openComingSoonModal(plan.id);
+          return;
+        }
       }
+
+      if (!cachedKeyId) {
+        isProcessing = false;
+        openComingSoonModal(plan.id);
+        return;
+      }
+
+      if (typeof window.Razorpay !== "function") {
+        isProcessing = false;
+        showError(
+          "Checkout script blocked",
+          "Could not load Razorpay Checkout. Please disable any ad blocker and reload."
+        );
+        return;
+      }
+
       const order = await fetchJson("/api/create-order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ planId: plan.id, ...(email ? { email } : {}) }),
+        body: JSON.stringify({
+          planId: plan.id,
+          currency: activeCurrency,
+          ...(email ? { email } : {}),
+        }),
       });
 
       const rzp = new window.Razorpay({
@@ -1343,6 +1520,7 @@
     wireCopyButtons();
     wireLiveDemo();
     wireMobileStickyCta();
+    applyCurrency(activeCurrency);
     syncAuthUI();
 
     if (isRealGoogleClientConfigured()) {
@@ -1355,6 +1533,12 @@
     if (elements.accountTrigger) {
       elements.accountTrigger.addEventListener("click", openAccountDrawer);
     }
+
+    elements.currencyButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        applyCurrency(btn.getAttribute("data-currency-btn"));
+      });
+    });
 
     elements.planButtons.forEach((btn) => {
       btn.addEventListener("click", () => {

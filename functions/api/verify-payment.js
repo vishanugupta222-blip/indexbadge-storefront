@@ -7,22 +7,19 @@
  *
  * Runtime: Cloudflare Pages Functions (Web Standards only — no Node.js APIs).
  *
- * STATUS: PAUSED / TEMPLATE READY FOR FUTURE ACTIVATION
- * Payment signature verification is disabled while checkout is in preview mode.
- * To activate later, set PAYMENTS_ENABLED = true, configure RAZORPAY_KEY_SECRET
- * in Cloudflare Pages Secrets, and enable payments in app.js.
+ * STATUS: ACTIVE (requires RAZORPAY_KEY_SECRET in Cloudflare Pages Secrets)
+ * Returns 500 safely without leaking details if RAZORPAY_KEY_SECRET is not yet set.
  */
 
 /* ==========================================================================
    CUSTOMIZE YOUR PRODUCT METADATA HERE
    Keep in sync with app.js and functions/api/create-order.js
    ========================================================================== */
-const PAYMENTS_ENABLED = false;
+const PAYMENTS_ENABLED = true;
 
 const VERIFY_CONFIG = {
   BRAND_NAME: "IndexBadge",
   EXTENSION_NAME: "IndexBadge — Bulk Google Index Checker",
-  CURRENCY: "USD",
   SUPPORT_EMAIL: "support@yourdomain.com",
 };
 
@@ -317,7 +314,6 @@ export async function onRequest(context) {
       orderId,
       paymentId,
       productName: VERIFY_CONFIG.EXTENSION_NAME,
-      currency: VERIFY_CONFIG.CURRENCY,
       email: email || null,
       verifiedAt,
       creditStatus: "confirmed",

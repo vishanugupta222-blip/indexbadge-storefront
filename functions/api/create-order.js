@@ -7,52 +7,57 @@
  *
  * Runtime: Cloudflare Pages Functions (Web Standards only — no Node.js APIs).
  *
- * STATUS: PAUSED / TEMPLATE READY FOR FUTURE ACTIVATION
- * Direct Razorpay order creation is disabled while checkout is in preview mode.
- * To activate later, set PAYMENTS_ENABLED = true, configure RAZORPAY_KEY_ID and
- * RAZORPAY_KEY_SECRET in Cloudflare Pages Secrets, and enable payments in app.js.
+ * STATUS: ACTIVE (requires RAZORPAY_KEY_ID & RAZORPAY_KEY_SECRET in Cloudflare Pages Secrets)
+ * Use Razorpay Test Mode keys (`rzp_test_...`) first before switching to Live Mode.
  */
 
 /* ==========================================================================
    CUSTOMIZE YOUR PRODUCT & PRICING HERE (Single Source of Truth on Server)
-   Keep brand/price in sync with app.js and functions/api/verify-payment.js
+   Keep brand/prices in sync with app.js and functions/api/verify-payment.js
    ========================================================================== */
-const PAYMENTS_ENABLED = false;
+const PAYMENTS_ENABLED = true;
 
 const ORDER_CONFIG = {
   BRAND_NAME: "IndexBadge",
   EXTENSION_NAME: "IndexBadge — Bulk Google Index Checker",
-  // Requires International Payments enabled in Razorpay Dashboard for live USD billing.
-  CURRENCY: "USD",
+  DEFAULT_CURRENCY: "USD",
+  ALLOWED_CURRENCIES: ["USD", "INR"],
   RECEIPT_PREFIX: "idxbdg",
   SUPPORT_EMAIL: "support@yourdomain.com",
   DEFAULT_PLAN_ID: "pro",
-  // Server-authoritative plan catalog (amount in smallest currency unit: cents for USD).
-  // Client-supplied amounts or currencies are NEVER trusted.
+  // Server-authoritative plan catalog (amounts in smallest unit: cents for USD, paise for INR).
+  // Client-supplied amounts are NEVER trusted; currency must be USD or INR.
+  // NOTE: Razorpay UPI works on INR orders. USD requires International Payments enabled.
   PLANS: {
     starter: {
       id: "starter",
       name: "Starter — Founding Member",
       credits: 500,
       bonusCredits: 0,
-      regularAmountSubunits: 200, // Regular launch: $2 / month
-      amountSubunits: 100, // Founding pre-order rate: $1 / month (50% off)
+      amounts: {
+        USD: 100, // Founding rate: $1 / month (regular: $2)
+        INR: 9900, // Founding rate: ₹99 / month (regular: ₹199)
+      },
     },
     pro: {
       id: "pro",
       name: "Pro — Founding Member",
       credits: 2500,
       bonusCredits: 500,
-      regularAmountSubunits: 700, // Regular launch: $7 / month
-      amountSubunits: 400, // Founding pre-order rate: $4 / month (43% off)
+      amounts: {
+        USD: 400, // Founding rate: $4 / month (regular: $7)
+        INR: 34900, // Founding rate: ₹349 / month (regular: ₹599)
+      },
     },
     agency: {
       id: "agency",
       name: "Agency — Founding Member",
       credits: 10000,
       bonusCredits: 2000,
-      regularAmountSubunits: 1900, // Regular launch: $19 / month
-      amountSubunits: 1000, // Founding pre-order rate: $10 / month (47% off)
+      amounts: {
+        USD: 1000, // Founding rate: $10 / month (regular: $19)
+        INR: 89900, // Founding rate: ₹899 / month (regular: ₹1,499)
+      },
     },
   },
 };
@@ -226,6 +231,19 @@ export async function onRequest(context) {
     );
   }
 
+  const requestedCurrency =
+    typeof payload.currency === "string"
+      ? payload.currency.trim().toUpperCase()
+      : ORDER_CONFIG.DEFAULT_CURRENCY;
+  if (!ORDER_CONFIG.ALLOWED_CURRENCIES.includes(requestedCurrency)) {
+    return jsonResponse(
+      request,
+      { error: "Unsupported currency. Choose USD or INR." },
+      400,
+      allowMethods
+    );
+  }
+
   const keyId =
     env && typeof env.RAZORPAY_KEY_ID === "string"
       ? env.RAZORPAY_KEY_ID.trim()
@@ -244,10 +262,8 @@ export async function onRequest(context) {
     );
   }
 
-  if (
-    !Number.isInteger(selectedPlan.amountSubunits) ||
-    selectedPlan.amountSubunits < 100
-  ) {
+  const serverAmount = selectedPlan.amounts[requestedCurrency];
+  if (!Number.isInteger(serverAmount) || serverAmount < 100) {
     return jsonResponse(
       request,
       { error: "Server pricing configuration is invalid." },
@@ -262,6 +278,7 @@ export async function onRequest(context) {
     plan_id: selectedPlan.id,
     plan_name: selectedPlan.name,
     credits: String(selectedPlan.credits),
+    currency: requestedCurrency,
     support_email: ORDER_CONFIG.SUPPORT_EMAIL,
   };
   if (email) {
@@ -269,8 +286,8 @@ export async function onRequest(context) {
   }
 
   const razorpayOrderPayload = {
-    amount: selectedPlan.amountSubunits,
-    currency: ORDER_CONFIG.CURRENCY,
+    amount: serverAmount,
+    currency: requestedCurrency,
     receipt: generateReceiptId(ORDER_CONFIG.RECEIPT_PREFIX),
     notes,
   };

@@ -25,8 +25,8 @@
     <meta name="robots" content="index, follow" />
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f172a'/%3E%3Cpath d='M16 6l-8 4v6c0 5 3.4 9.5 8 10 4.6-.5 8-5 8-10v-6l-8-4z' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M13 16l2 2 4-4' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
     <link rel="stylesheet" href="styles.css" />
-    <!-- Razorpay Checkout SDK (paused — uncomment when enabling live payments) -->
-    <!-- <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script> -->
+    <!-- Razorpay Checkout SDK (auto-activates when Cloudflare Pages secrets are set) -->
+    <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
     <script src="app.js" defer></script>
   </head>
   <body>
@@ -468,20 +468,44 @@
             <span><strong>Risk-free:</strong> No card required today</span>
           </div>
 
+          <div class="currency-toggle-wrap">
+            <div class="currency-toggle" role="group" aria-label="Select billing currency">
+              <button
+                type="button"
+                class="currency-btn"
+                data-currency-btn="USD"
+                aria-pressed="true"
+              >
+                USD ($ · Cards)
+              </button>
+              <button
+                type="button"
+                class="currency-btn"
+                data-currency-btn="INR"
+                aria-pressed="false"
+              >
+                INR (₹ · UPI &amp; Cards)
+              </button>
+            </div>
+            <p id="currency-hint" class="currency-hint">
+              Global billing in USD via cards (switch to INR for UPI payments in India).
+            </p>
+          </div>
+
           <div class="pricing-grid">
             <!-- Starter Plan -->
-            <article class="plan-card">
+            <article class="plan-card" data-plan-card="starter">
               <div class="plan-card-header">
                 <h3 class="plan-card-name">Starter</h3>
                 <p class="plan-card-desc">
                   For solo bloggers checking new posts and core landing pages.
                 </p>
                 <div class="plan-anchor-row">
-                  <span class="plan-price-strike">$2/mo</span>
-                  <span class="plan-save-tag">Save 50%</span>
+                  <span class="plan-price-strike" data-plan-regular="starter">$2/mo</span>
+                  <span class="plan-save-tag" data-plan-save="starter">Save 50%</span>
                 </div>
                 <div class="plan-price-row">
-                  <p class="plan-price">$1</p>
+                  <p class="plan-price" data-plan-price="starter">$1</p>
                   <span class="plan-period">/ month</span>
                 </div>
                 <div>
@@ -513,11 +537,11 @@
               >
                 Lock Starter — $1/mo
               </button>
-              <p class="plan-btn-sub">$0 today · Cancel anytime</p>
+              <p class="plan-btn-sub" data-plan-sub>$0 today · Cancel anytime</p>
             </article>
 
             <!-- Pro Plan (Most Popular) -->
-            <article class="plan-card plan-card--featured">
+            <article class="plan-card plan-card--featured" data-plan-card="pro">
               <span class="popular-badge">Most Popular</span>
               <div class="plan-card-header">
                 <h3 class="plan-card-name">Pro</h3>
@@ -525,11 +549,11 @@
                   For growing content sites, niche publishers, and SEO teams.
                 </p>
                 <div class="plan-anchor-row">
-                  <span class="plan-price-strike">$7/mo</span>
-                  <span class="plan-save-tag">Save 43%</span>
+                  <span class="plan-price-strike" data-plan-regular="pro">$7/mo</span>
+                  <span class="plan-save-tag" data-plan-save="pro">Save 43%</span>
                 </div>
                 <div class="plan-price-row">
-                  <p class="plan-price">$4</p>
+                  <p class="plan-price" data-plan-price="pro">$4</p>
                   <span class="plan-period">/ month</span>
                 </div>
                 <div>
@@ -562,22 +586,22 @@
               >
                 Lock Pro — $4/mo
               </button>
-              <p class="plan-btn-sub">$0 today · Best value for active sites</p>
+              <p class="plan-btn-sub" data-plan-sub-featured>$0 today · Best value for active sites</p>
             </article>
 
             <!-- Agency Plan -->
-            <article class="plan-card">
+            <article class="plan-card" data-plan-card="agency">
               <div class="plan-card-header">
                 <h3 class="plan-card-name">Agency</h3>
                 <p class="plan-card-desc">
                   For SEO specialists and agencies auditing multiple client sites.
                 </p>
                 <div class="plan-anchor-row">
-                  <span class="plan-price-strike">$19/mo</span>
-                  <span class="plan-save-tag">Save 47%</span>
+                  <span class="plan-price-strike" data-plan-regular="agency">$19/mo</span>
+                  <span class="plan-save-tag" data-plan-save="agency">Save 47%</span>
                 </div>
                 <div class="plan-price-row">
-                  <p class="plan-price">$10</p>
+                  <p class="plan-price" data-plan-price="agency">$10</p>
                   <span class="plan-period">/ month</span>
                 </div>
                 <div>
@@ -610,7 +634,7 @@
               >
                 Lock Agency — $10/mo
               </button>
-              <p class="plan-btn-sub">$0 today · Cancel anytime</p>
+              <p class="plan-btn-sub" data-plan-sub>$0 today · Cancel anytime</p>
             </article>
           </div>
 

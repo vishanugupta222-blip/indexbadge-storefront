@@ -6,12 +6,11 @@
  *
  * Runtime: Cloudflare Pages Functions (Web Standards only — no Node.js APIs).
  *
- * STATUS: PAUSED / TEMPLATE READY FOR FUTURE ACTIVATION
- * Flip PAYMENTS_ENABLED to `true` after configuring RAZORPAY_KEY_ID and
- * RAZORPAY_KEY_SECRET in Cloudflare Pages Secrets.
+ * STATUS: ACTIVE (requires RAZORPAY_KEY_ID in Cloudflare Pages Secrets)
+ * Returns 500 safely without leaking details if RAZORPAY_KEY_ID is not yet set.
  */
 
-const PAYMENTS_ENABLED = false;
+const PAYMENTS_ENABLED = true;
 
 function buildHeaders(request, allowMethods, extraHeaders = {}) {
   const headers = new Headers({
